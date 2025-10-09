@@ -2,18 +2,190 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edge Detection Viewer</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; margin-top: 50px; }
-        #frame { border: 1px solid #000; }
-        #stats { margin-top: 10px; }
+        /* Reset */
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Roboto', sans-serif;
+            background: linear-gradient(120deg, #f0f0f0, #ffffff);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            overflow-x: hidden;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        /* Animated background gradient */
+        body::before {
+            content: "";
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(60deg, #ff9a9e, #fad0c4, #fbc2eb, #a6c1ee);
+            z-index: -1;
+            animation: bgAnimation 20s linear infinite;
+            filter: blur(100px);
+        }
+
+        @keyframes bgAnimation {
+            0% { transform: rotate(0deg) translate(0,0); }
+            50% { transform: rotate(180deg) translate(50px,50px); }
+            100% { transform: rotate(360deg) translate(0,0); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            color: #222;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        /* Frame Card */
+        .frame-card {
+            position: relative;
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.3);
+            padding: 20px;
+            max-width: 750px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .frame-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+        }
+
+        #frame {
+            border-radius: 16px;
+            border: 3px solid #444;
+            width: 100%;
+            height: auto;
+            max-height: 480px;
+            object-fit: cover;
+            margin-bottom: 20px;
+            transition: border-color 0.3s ease;
+        }
+
+        #frame:hover {
+            border-color: #ff5722;
+        }
+
+        #stats {
+            font-size: 1.1rem;
+            font-weight: bold;
+            color: #555;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            flex-wrap: wrap;
+        }
+
+        #fps {
+            color: #4caf50;
+            font-weight: bold;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%,100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            margin-top: 30px;
+            padding: 12px 28px;
+            background: #222;
+            color: #fff;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: #4caf50;
+            transform: scale(1.05);
+        }
+
+        /* Tooltips */
+        [data-tooltip] {
+            position: relative;
+            cursor: help;
+        }
+        [data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 130%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #333;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            white-space: nowrap;
+            font-size: 0.85rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        [data-tooltip]:hover::after {
+            opacity: 1;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            h1 { font-size: 2.2rem; }
+            #stats { flex-direction: column; gap: 10px; }
+        }
+
     </style>
 </head>
 <body>
     <h1>Edge Detection Viewer</h1>
-    <img id="frame" src="sample.jpg" width="640" height="480" alt="Processed Frame"/>
-    <div id="stats">FPS: <span id="fps">0</span></div>
+
+    <div class="frame-card">
+        <!-- Processed Frame -->
+        <img id="frame" src="sample.jpg" alt="Processed Frame" data-tooltip="Live processed frame from OpenCV">
+
+        <!-- Stats -->
+        <div id="stats">
+            <span data-tooltip="Frames per second from Android app">FPS: <span id="fps">0</span></span>
+            <span data-tooltip="Current processed frame resolution">Resolution: <span id="resolution">640x480</span></span>
+            <span data-tooltip="Last updated timestamp">Time: <span id="time">--:--:--</span></span>
+            <span data-tooltip="Total frames processed">Frame Count: <span id="frameCount">0</span></span>
+        </div>
+    </div>
+
+    <button class="theme-toggle" id="themeBtn">Toggle Dark Mode</button>
 
     <script src="viewer.js"></script>
+    <script>
+        // Dark / Light Mode
+        const themeBtn = document.getElementById('themeBtn');
+        themeBtn?.addEventListener('click', () => {
+            if (document.body.style.background.includes('f0f0f0')) {
+                document.body.style.background = '#121212';
+                document.body.style.color = '#fff';
+            } else {
+                document.body.style.background = 'linear-gradient(120deg, #f0f0f0, #ffffff)';
+                document.body.style.color = '#222';
+            }
+        });
+    </script>
 </body>
 </html>
